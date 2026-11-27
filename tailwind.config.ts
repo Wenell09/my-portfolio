@@ -72,7 +72,7 @@ export default {
         },
         scroll: {
           to: {
-            transform: 'translate3d(calc(-50% - 1rem), 0, 0)',
+            transform: 'translate3d(calc(-50% - 0.625rem), 0, 0)',
           },
         },
         'typing-blink': {
