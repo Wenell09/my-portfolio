@@ -16,38 +16,31 @@ export function HeroSection({ data }: { data?: HeroData }) {
   const description = data?.description || '';
   const profileImageUrl = data?.profileImageUrl || '/favicon.jpeg';
   const imageHint = data?.imageHint || null;
-  const [displayedTitle, setDisplayedTitle] = useState('');
+  const [displayedTitle, setDisplayedTitle] = useState(title);
   const [isDeleting, setIsDeleting] = useState(false);
-  const [loopNum, setLoopNum] = useState(0);
   const typingSpeed = 100;
   const deletingSpeed = 50;
   const delay = 2000;
 
   useEffect(() => {
-    const handleTyping = () => {
-      const i = loopNum % 1;
-      const fullText = title;
+    let ticker: ReturnType<typeof setTimeout>;
 
-      if (isDeleting) {
-        setDisplayedTitle(fullText.substring(0, displayedTitle.length - 1));
-      } else {
-        setDisplayedTitle(fullText.substring(0, displayedTitle.length + 1));
-      }
-
-      if (!isDeleting && displayedTitle === fullText) {
-        setTimeout(() => setIsDeleting(true), delay);
-      } else if (isDeleting && displayedTitle === '') {
-        setIsDeleting(false);
-        setLoopNum(loopNum + 1);
-      }
-    };
-
-    const ticker = setTimeout(() => {
-      handleTyping();
-    }, isDeleting ? deletingSpeed : typingSpeed);
+    if (!isDeleting && displayedTitle === title) {
+      ticker = setTimeout(() => setIsDeleting(true), delay);
+    } else if (isDeleting && displayedTitle === '') {
+      setIsDeleting(false);
+    } else {
+      ticker = setTimeout(() => {
+        setDisplayedTitle((prev) =>
+          isDeleting
+            ? title.substring(0, prev.length - 1)
+            : title.substring(0, prev.length + 1)
+        );
+      }, isDeleting ? deletingSpeed : typingSpeed);
+    }
 
     return () => clearTimeout(ticker);
-  }, [displayedTitle, isDeleting, loopNum, title]);
+  }, [displayedTitle, isDeleting, title]);
 
 
   return (
@@ -62,6 +55,7 @@ export function HeroSection({ data }: { data?: HeroData }) {
               src={profileImageUrl}
               alt={`Foto profil ${name}`}
               fill
+              sizes="(max-width: 768px) 192px, 256px"
               style={{ objectFit: 'cover' }}
               data-ai-hint={imageHint}
               priority

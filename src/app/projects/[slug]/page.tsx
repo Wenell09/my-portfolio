@@ -1,3 +1,4 @@
+import { cache } from 'react';
 import { notFound } from 'next/navigation';
 import Image from 'next/image';
 import Link from 'next/link';
@@ -26,8 +27,15 @@ import {
 } from 'lucide-react';
 import type { Metadata } from 'next';
 
-export const dynamic = 'force-dynamic';
-export const revalidate = 0;
+export const revalidate = 3600;
+
+const getProjectDetailData = cache(async (slug: string) => {
+  const [project, settings] = await Promise.all([
+    ProjectService.getBySlug(slug).catch(() => null),
+    SiteSettingService.get().catch(() => null),
+  ]);
+  return { project, settings };
+});
 
 interface PageProps {
   params: { slug: string };
@@ -48,8 +56,7 @@ const STATUS_CONFIG: Record<string, { label: string; icon: React.ElementType; va
 };
 
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
-  const project = await ProjectService.getBySlug(params.slug).catch(() => null);
-  const settings = await SiteSettingService.get().catch(() => null);
+  const { project, settings } = await getProjectDetailData(params.slug);
 
   if (!project) {
     return { title: 'Project Not Found' };
@@ -67,10 +74,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
 }
 
 export default async function ProjectDetailPage({ params }: PageProps) {
-  const [project, settings] = await Promise.all([
-    ProjectService.getBySlug(params.slug).catch(() => null),
-    SiteSettingService.get().catch(() => null),
-  ]);
+  const { project, settings } = await getProjectDetailData(params.slug);
 
   if (!project || !project.isPublished) {
     notFound();

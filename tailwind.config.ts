@@ -72,7 +72,7 @@ export default {
         },
         scroll: {
           to: {
-            transform: 'translate(calc(-50% - 2rem))',
+            transform: 'translate3d(calc(-50% - 1rem), 0, 0)',
           },
         },
         'typing-blink': {
@@ -80,13 +80,8 @@ export default {
           '50%': { opacity: '0' },
         },
         'move-bg': {
-          '0%': { backgroundPosition: '0 0' },
-          '100%': { backgroundPosition: '64px 64px' },
-        },
-        wave: {
-          '0%': { backgroundPosition: '-50% -50%' },
-          '50%': { backgroundPosition: '50% 50%' },
-          '100%': { backgroundPosition: '-50% -50%' },
+          '0%': { transform: 'translate3d(0, 0, 0)' },
+          '100%': { transform: 'translate3d(64px, 64px, 0)' },
         },
       },
       animation: {
@@ -94,8 +89,7 @@ export default {
         'accordion-up': 'accordion-up 0.2s ease-out',
         scroll: 'scroll var(--animation-duration, 40s) var(--animation-direction, forwards) linear infinite',
         'typing-blink': 'typing-blink 0.7s infinite',
-        'move-bg': 'move-bg 4s linear infinite',
-        wave: 'wave 15s ease-in-out infinite',
+        'move-bg': 'move-bg 6s linear infinite',
       },
     },
   },

@@ -1,3 +1,4 @@
+import { cache } from 'react';
 import { HeroSection } from '@/components/sections/hero-section';
 import { SkillsSection } from '@/components/sections/skills-section';
 import { ProjectsSection } from '@/components/sections/projects-section';
@@ -7,7 +8,6 @@ import { ContactSection } from '@/components/sections/contact-section';
 import { Navbar } from '@/components/layout/navbar';
 import { GridBackground } from '@/components/ui/grid-background';
 import { UnderMaintenance } from '@/components/ui/under-maintenance';
-import { PagePreloader } from '@/components/ui/page-preloader';
 import { ProfileService } from '@/services/profile';
 import { ProjectService } from '@/services/project';
 import { SkillCategoryService } from '@/services/skill';
@@ -17,15 +17,47 @@ import { SocialLinkService } from '@/services/social-link';
 import { SiteSettingService } from '@/services/settings';
 import type { Metadata } from 'next';
 
-export const dynamic = 'force-dynamic';
-export const revalidate = 0;
+export const revalidate = 3600;
+
+const getHeaderMetadata = cache(async () => {
+  const [settings, profile] = await Promise.all([
+    SiteSettingService.get().catch(() => null),
+    ProfileService.get().catch(() => null),
+  ]);
+  return { settings, profile };
+});
+
+const getPortfolioData = cache(async () => {
+  const [
+    headerData,
+    dbProjects,
+    dbSkillCats,
+    dbExperiences,
+    dbCertificates,
+    dbSocialLinks,
+  ] = await Promise.all([
+    getHeaderMetadata(),
+    ProjectService.getAll(true).catch(() => []),
+    SkillCategoryService.getAll().catch(() => []),
+    ExperienceService.getAll(true).catch(() => []),
+    CertificateService.getAll(true).catch(() => []),
+    SocialLinkService.getAll().catch(() => []),
+  ]);
+
+  return {
+    profile: headerData.profile,
+    settings: headerData.settings,
+    projects: dbProjects || [],
+    skillCategories: dbSkillCats || [],
+    experiences: dbExperiences || [],
+    certificates: dbCertificates || [],
+    socialLinks: dbSocialLinks || [],
+  };
+});
 
 export async function generateMetadata(): Promise<Metadata> {
   try {
-    const [settings, profile] = await Promise.all([
-      SiteSettingService.get().catch(() => null),
-      ProfileService.get().catch(() => null),
-    ]);
+    const { settings, profile } = await getHeaderMetadata();
 
     if (!profile && !settings?.siteTitle) {
       return {
@@ -53,37 +85,18 @@ export default async function Home() {
   let experiences = [] as any[];
   let certificates = [] as any[];
   let socialLinks = [] as any[];
-  let settings: any = null;
   let footerText = `© ${new Date().getFullYear()} Portfolio`;
 
   try {
-    const [
-      dbProfile,
-      dbProjects,
-      dbSkillCats,
-      dbExperiences,
-      dbCertificates,
-      dbSocialLinks,
-      dbSettings,
-    ] = await Promise.all([
-      ProfileService.get().catch(() => null),
-      ProjectService.getAll(true).catch(() => []),
-      SkillCategoryService.getAll().catch(() => []),
-      ExperienceService.getAll(true).catch(() => []),
-      CertificateService.getAll(true).catch(() => []),
-      SocialLinkService.getAll().catch(() => []),
-      SiteSettingService.get().catch(() => null),
-    ]);
-
-    profile = dbProfile;
-    projects = dbProjects || [];
-    skillCategories = dbSkillCats || [];
-    experiences = dbExperiences || [];
-    certificates = dbCertificates || [];
-    socialLinks = dbSocialLinks || [];
-    if (dbSettings) {
-      settings = dbSettings;
-      if (dbSettings.footerText) footerText = dbSettings.footerText;
+    const data = await getPortfolioData();
+    profile = data.profile;
+    projects = data.projects;
+    skillCategories = data.skillCategories;
+    experiences = data.experiences;
+    certificates = data.certificates;
+    socialLinks = data.socialLinks;
+    if (data.settings?.footerText) {
+      footerText = data.settings.footerText;
     }
   } catch (error) {
     console.error('Error fetching portfolio data from backend:', error);
@@ -103,7 +116,6 @@ export default async function Home() {
 
   return (
     <div className="flex flex-col min-h-screen relative">
-      <PagePreloader />
       <GridBackground />
       <div className="relative z-10 flex flex-col flex-1">
         <Navbar siteTitle="MyPortfolio" />

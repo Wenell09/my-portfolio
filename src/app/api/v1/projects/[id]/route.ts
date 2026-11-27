@@ -30,7 +30,7 @@ export async function PATCH(request: Request, { params }: { params: { id: string
     const project = await ProjectService.update(params.id, body);
 
     revalidatePath('/');
-    revalidatePath(`/projects/${params.id}`);
+    revalidatePath(`/projects/${project.slug}`);
     return NextResponse.json(project);
   } catch (error: any) {
     return NextResponse.json({ error: error.message || 'Failed to update project' }, { status: 400 });
@@ -44,8 +44,9 @@ export async function DELETE(request: Request, { params }: { params: { id: strin
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
     }
 
-    await ProjectService.delete(params.id);
+    const deleted = await ProjectService.delete(params.id);
     revalidatePath('/');
+    revalidatePath(`/projects/${deleted.slug}`);
     return NextResponse.json({ success: true, message: 'Project deleted' });
   } catch (error: any) {
     return NextResponse.json({ error: error.message || 'Failed to delete project' }, { status: 400 });

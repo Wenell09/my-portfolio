@@ -59,6 +59,7 @@ export function ExperienceSection({
                       src={exp.logoUrl}
                       alt={`${exp.company} logo`}
                       fill
+                      sizes="32px"
                       className="object-contain rounded-full"
                       data-ai-hint={exp.logoHint}
                     />
@@ -97,6 +98,7 @@ export function ExperienceSection({
                         src={edu.logoUrl || '/favicon.jpeg'}
                         alt={`${edu.school} logo`}
                         fill
+                        sizes="32px"
                         className="object-contain rounded-full"
                         data-ai-hint={edu.logoHint}
                       />
