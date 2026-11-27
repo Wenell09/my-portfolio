@@ -1,7 +1,6 @@
-'use client';
-
-import { useState, useEffect } from 'react';
 import Image from 'next/image';
+import { HeroTyping } from './hero-typing';
+
 interface HeroData {
   name?: string;
   title?: string;
@@ -16,32 +15,6 @@ export function HeroSection({ data }: { data?: HeroData }) {
   const description = data?.description || '';
   const profileImageUrl = data?.profileImageUrl || '/favicon.jpeg';
   const imageHint = data?.imageHint || null;
-  const [displayedTitle, setDisplayedTitle] = useState(title);
-  const [isDeleting, setIsDeleting] = useState(false);
-  const typingSpeed = 100;
-  const deletingSpeed = 50;
-  const delay = 2000;
-
-  useEffect(() => {
-    let ticker: ReturnType<typeof setTimeout>;
-
-    if (!isDeleting && displayedTitle === title) {
-      ticker = setTimeout(() => setIsDeleting(true), delay);
-    } else if (isDeleting && displayedTitle === '') {
-      setIsDeleting(false);
-    } else {
-      ticker = setTimeout(() => {
-        setDisplayedTitle((prev) =>
-          isDeleting
-            ? title.substring(0, prev.length - 1)
-            : title.substring(0, prev.length + 1)
-        );
-      }, isDeleting ? deletingSpeed : typingSpeed);
-    }
-
-    return () => clearTimeout(ticker);
-  }, [displayedTitle, isDeleting, title]);
-
 
   return (
     <section
@@ -57,7 +30,7 @@ export function HeroSection({ data }: { data?: HeroData }) {
               fill
               sizes="(max-width: 768px) 192px, 256px"
               style={{ objectFit: 'cover' }}
-              data-ai-hint={imageHint}
+              data-ai-hint={imageHint ?? undefined}
               priority
             />
           </div>
@@ -65,18 +38,8 @@ export function HeroSection({ data }: { data?: HeroData }) {
             <h1 className="text-4xl md:text-5xl font-bold tracking-tight text-foreground">
               {name}
             </h1>
-           <p
-  className="
-    mt-2 text-xl md:text-2xl text-primary font-medium
-    h-[3.2rem] md:h-[2.4rem]
-    flex items-center
-    overflow-hidden
-  "
->
-  <span>{displayedTitle}</span>
-  <span className="animate-typing-blink typing-cursor ml-1">|</span>
-</p>
-
+            {/* Typing animation isolated to a small client component */}
+            <HeroTyping title={title} />
             <p className="mt-4 max-w-2xl text-lg text-muted-foreground">
               {description}
             </p>

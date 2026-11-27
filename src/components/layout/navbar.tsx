@@ -19,7 +19,7 @@ export function Navbar({ siteTitle = 'MyPortfolio' }: { siteTitle?: string }) {
   return (
     <header
       className={cn(
-        'sticky top-0 z-50 w-full transition-all duration-300 bg-background/80 backdrop-blur-lg border-b border-border/50'
+        'sticky top-0 z-50 w-full transition-all duration-300 bg-background/80 backdrop-blur-md border-b border-border/50'
       )}
     >
       <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -35,7 +35,7 @@ export function Navbar({ siteTitle = 'MyPortfolio' }: { siteTitle?: string }) {
           </Link>
 
           {/* Desktop Navigation */}
-          <nav className="hidden md:flex items-center gap-1">
+          <nav className="hidden md:flex items-center gap-1" aria-label="Navigasi utama">
             {navItems.map((item) => (
               <Link
                 key={item.name}
@@ -47,7 +47,10 @@ export function Navbar({ siteTitle = 'MyPortfolio' }: { siteTitle?: string }) {
             ))}
           </nav>
           
-          <a href="#contact" className="hidden md:inline-flex items-center justify-center whitespace-nowrap rounded-md text-sm font-medium ring-offset-background transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 bg-primary text-primary-foreground hover:bg-primary/90 h-10 px-4 py-2">
+          <a
+            href="#contact"
+            className="hidden md:inline-flex items-center justify-center whitespace-nowrap rounded-md text-sm font-medium ring-offset-background transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 bg-primary text-primary-foreground hover:bg-primary/90 h-10 px-4 py-2"
+          >
             Hubungi Saya
           </a>
 
@@ -55,9 +58,11 @@ export function Navbar({ siteTitle = 'MyPortfolio' }: { siteTitle?: string }) {
           <div className="md:hidden">
             <button
               onClick={() => setIsMenuOpen(!isMenuOpen)}
-              className="inline-flex items-center justify-center p-2 rounded-md text-foreground hover:bg-muted focus:outline-none"
+              className="inline-flex items-center justify-center p-2 rounded-md text-foreground hover:bg-muted focus:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              aria-expanded={isMenuOpen}
+              aria-controls="mobile-menu"
+              aria-label={isMenuOpen ? 'Tutup menu' : 'Buka menu'}
             >
-              <span className="sr-only">Buka menu</span>
               {isMenuOpen ? <X className="h-6 w-6" /> : <Menu className="h-6 w-6" />}
             </button>
           </div>
@@ -66,8 +71,8 @@ export function Navbar({ siteTitle = 'MyPortfolio' }: { siteTitle?: string }) {
 
       {/* Mobile Menu */}
       {isMenuOpen && (
-        <div className="md:hidden border-t border-border/50">
-          <div className="px-2 pt-2 pb-3 space-y-1 sm:px-3">
+        <div className="md:hidden border-t border-border/50" id="mobile-menu">
+          <nav className="px-2 pt-2 pb-3 space-y-1 sm:px-3" aria-label="Navigasi mobile">
             {navItems.map((item) => (
               <Link
                 key={item.name}
@@ -81,7 +86,7 @@ export function Navbar({ siteTitle = 'MyPortfolio' }: { siteTitle?: string }) {
              <a href="#contact" onClick={() => setIsMenuOpen(false)} className="block w-full text-left px-3 py-3 rounded-md text-base font-medium bg-primary text-primary-foreground hover:bg-primary/90">
                 Hubungi Saya
             </a>
-          </div>
+          </nav>
         </div>
       )}
     </header>

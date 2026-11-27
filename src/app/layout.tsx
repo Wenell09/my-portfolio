@@ -5,14 +5,29 @@ import { cn } from '@/lib/utils';
 
 const inter = Inter({
   subsets: ['latin'],
-  weight: ['400', '500', '700'],
   display: 'swap',
   variable: '--font-inter',
 });
 
 export const metadata: Metadata = {
   title: 'Nabil Al Faatir | Portfolio',
-  description: 'Portofolio Profesional Nabil Al Faatir',
+  description: 'Portofolio Profesional Nabil Al Faatir — Mobile Developer',
+  metadataBase: new URL('https://nabilalfaatir.vercel.app'),
+  openGraph: {
+    title: 'Nabil Al Faatir | Portfolio',
+    description: 'Portofolio Profesional Nabil Al Faatir — Mobile Developer',
+    type: 'website',
+    locale: 'id_ID',
+  },
+  twitter: {
+    card: 'summary_large_image',
+    title: 'Nabil Al Faatir | Portfolio',
+    description: 'Portofolio Profesional Nabil Al Faatir — Mobile Developer',
+  },
+  robots: {
+    index: true,
+    follow: true,
+  },
 };
 
 export default function RootLayout({
@@ -21,13 +36,16 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" suppressHydrationWarning className={cn('dark scroll-smooth', inter.variable)}>
+    <html lang="id" className={cn('dark scroll-smooth', inter.variable)}>
       <head>
-        <link rel="icon" type="image/png" sizes="32x32" href="/favicon.jpeg" />
-        <link rel="icon" type="image/png" sizes="48x48" href="/favicon.jpeg" />
+        {/* Preconnect to Vercel Blob CDN for profile images */}
+        <link rel="preconnect" href="https://public.blob.vercel-storage.com" crossOrigin="anonymous" />
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
+        {/* Favicon — use correct MIME type */}
+        <link rel="icon" type="image/jpeg" href="/favicon.jpeg" />
         <link rel="apple-touch-icon" href="/favicon.jpeg" />
       </head>
-      <body className={cn(inter.className, 'font-body antialiased bg-background text-foreground')}>
+      <body className={cn(inter.className, 'antialiased bg-background text-foreground')}>
         {children}
       </body>
     </html>

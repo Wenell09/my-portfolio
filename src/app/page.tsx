@@ -66,9 +66,23 @@ export async function generateMetadata(): Promise<Metadata> {
       };
     }
 
+    const title = settings?.siteTitle || (profile?.name ? `${profile?.name} | Portfolio` : 'Portfolio');
+    const description = settings?.siteDescription || profile?.description || 'Portofolio Profesional';
     return {
-      title: settings?.siteTitle || (profile?.name ? `${profile?.name} | Portfolio` : 'Portfolio'),
-      description: settings?.siteDescription || profile?.description || 'Portofolio Profesional',
+      title,
+      description,
+      openGraph: {
+        title,
+        description,
+        type: 'website',
+        locale: 'id_ID',
+        ...(profile?.profileImageUrl ? { images: [{ url: profile.profileImageUrl }] } : {}),
+      },
+      twitter: {
+        card: 'summary_large_image',
+        title,
+        description,
+      },
     };
   } catch (e) {
     return {

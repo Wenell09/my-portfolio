@@ -195,37 +195,51 @@ export function ContactSection({
         <form onSubmit={handleSubmit} className="text-left space-y-4 bg-card/50 p-6 rounded-xl border border-border">
           <h3 className="font-semibold text-lg text-foreground">Kirim Pesan Langsung</h3>
           {sent && (
-            <div className="flex items-center gap-2 p-3 text-sm text-green-500 bg-green-500/10 border border-green-500/20 rounded-md">
+            <div className="flex items-center gap-2 p-3 text-sm text-green-500 bg-green-500/10 border border-green-500/20 rounded-md" role="alert">
               <CheckCircle2 className="w-4 h-4" /> Pesan berhasil terkirim! Terima kasih.
             </div>
           )}
           {error && (
-            <div className="p-3 text-sm text-destructive-foreground bg-destructive/10 border border-destructive/20 rounded-md">
+            <div className="p-3 text-sm text-destructive-foreground bg-destructive/10 border border-destructive/20 rounded-md" role="alert">
               {error}
             </div>
           )}
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <Input
-              placeholder="Nama Lengkap"
-              value={formData.name}
-              onChange={(e) => setFormData({ ...formData, name: e.target.value })}
-              required
-            />
-            <Input
-              type="email"
-              placeholder="Alamat Email"
-              value={formData.email}
-              onChange={(e) => setFormData({ ...formData, email: e.target.value })}
+            <div className="space-y-1">
+              <label htmlFor="contact-name" className="text-sm font-medium text-foreground sr-only">Nama Lengkap</label>
+              <Input
+                id="contact-name"
+                placeholder="Nama Lengkap"
+                value={formData.name}
+                onChange={(e) => setFormData({ ...formData, name: e.target.value })}
+                required
+                autoComplete="name"
+              />
+            </div>
+            <div className="space-y-1">
+              <label htmlFor="contact-email" className="text-sm font-medium text-foreground sr-only">Alamat Email</label>
+              <Input
+                id="contact-email"
+                type="email"
+                placeholder="Alamat Email"
+                value={formData.email}
+                onChange={(e) => setFormData({ ...formData, email: e.target.value })}
+                required
+                autoComplete="email"
+              />
+            </div>
+          </div>
+          <div className="space-y-1">
+            <label htmlFor="contact-message" className="text-sm font-medium text-foreground sr-only">Pesan</label>
+            <Textarea
+              id="contact-message"
+              placeholder="Tulis pesan Anda di sini..."
+              rows={4}
+              value={formData.message}
+              onChange={(e) => setFormData({ ...formData, message: e.target.value })}
               required
             />
           </div>
-          <Textarea
-            placeholder="Tulis pesan Anda di sini..."
-            rows={4}
-            value={formData.message}
-            onChange={(e) => setFormData({ ...formData, message: e.target.value })}
-            required
-          />
           <Button type="submit" disabled={loading} className="w-full flex items-center gap-2">
             <Send className="w-4 h-4" /> {loading ? 'Mengirim...' : 'Kirim Pesan'}
           </Button>
